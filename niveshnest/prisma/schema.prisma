@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String   @id @default(uuid())
+  email             String   @unique
+  passwordHash      String
+  preferredLanguage String   @default("en")
+  preferredGoals    String[]
+  ageGroup          String?
+  riskComfort       String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  savedSchemes     SavedScheme[]
+  chatbotSessions  ChatbotSession[]
+  recommendations  Recommendation[]
+}
+
+model Scheme {
+  id                 String   @id @default(uuid())
+  slug               String   @unique
+  nameEn             String
+  nameHi             String
+  category           String
+  descriptionEn      String
+  descriptionHi      String
+  minInvestment      Int
+  maxInvestment      Int?
+  tenure             String
+  riskLevel          String
+  suitableFor        String[]
+  ageEligibility     String
+  taxBenefit         String
+  payoutType         String
+  lockIn             String
+  interestInfo       String
+  ministry           String
+  officialSource     String
+  verificationStatus String
+  trustScore         Int
+  lastUpdated        DateTime
+  lastVerifiedAt     DateTime
+
+  sourceId           String?
+  source             SchemeSource? @relation(fields: [sourceId], references: [id])
+  savedBy            SavedScheme[]
+}
+
+model SchemeSource {
+  id                 String   @id @default(uuid())
+  domain             String   @unique
+  sourceName         String
+  verificationMethod String
+  isOfficial         Boolean  @default(false)
+  lastCheckedAt      DateTime?
+
+  schemes            Scheme[]
+  verificationLogs   VerificationLog[]
+}
+
+model VerificationLog {
+  id             String   @id @default(uuid())
+  sourceId       String
+  checkedAt      DateTime @default(now())
+  status         String
+  notes          String?
+
+  source         SchemeSource @relation(fields: [sourceId], references: [id])
+}
+
+model ChatbotSession {
+  id            String   @id @default(uuid())
+  userId        String
+  language      String   @default("en")
+  createdAt     DateTime @default(now())
+
+  user          User @relation(fields: [userId], references: [id])
+  messages      ChatbotMessage[]
+}
+
+model ChatbotMessage {
+  id            String   @id @default(uuid())
+  sessionId     String
+  role          String
+  content       String
+  createdAt     DateTime @default(now())
+
+  session       ChatbotSession @relation(fields: [sessionId], references: [id])
+}
+
+model SavedScheme {
+  id          String   @id @default(uuid())
+  userId      String
+  schemeId    String
+  createdAt   DateTime @default(now())
+
+  user        User   @relation(fields: [userId], references: [id])
+  scheme      Scheme @relation(fields: [schemeId], references: [id])
+
+  @@unique([userId, schemeId])
+}
+
+model Recommendation {
+  id          String   @id @default(uuid())
+  userId      String
+  inputs      Json
+  results     Json
+  createdAt   DateTime @default(now())
+
+  user        User @relation(fields: [userId], references: [id])
+}
+
+model Translation {
+  id          String   @id @default(uuid())
+  key         String   @unique
+  enText      String
+  hiText      String
+  updatedAt   DateTime @updatedAt
+}
+
+model AdminAction {
+  id          String   @id @default(uuid())
+  adminEmail  String
+  actionType  String
+  payload     Json
+  createdAt   DateTime @default(now())
+}

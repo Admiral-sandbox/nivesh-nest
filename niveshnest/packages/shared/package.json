@@ -1,0 +1,6 @@
+{
+  "name": "niveshnest-shared",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shared contracts and utilities for NiveshNest"
+}
